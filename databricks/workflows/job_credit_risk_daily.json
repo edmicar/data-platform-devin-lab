@@ -1,0 +1,66 @@
+{
+  "name": "credit_risk_daily_refresh",
+  "description": "Daily pipeline to refresh Credit Risk data from SQL Server landing zone through Bronze/Silver/Gold layers",
+  "schedule": {
+    "quartz_cron_expression": "0 0 6 * * ?",
+    "timezone_id": "America/Sao_Paulo",
+    "pause_status": "UNPAUSED"
+  },
+  "tasks": [
+    {
+      "task_key": "generate_synthetic_data",
+      "description": "Generate synthetic data simulating SQL Server extraction (dev/test only)",
+      "notebook_task": {
+        "notebook_path": "/Repos/data-engineering/data-platform-devin-lab/databricks/notebooks/run_data_generator",
+        "base_parameters": {
+          "output_path": "/mnt/landing/sqlserver_dw_credit",
+          "num_customers": "500"
+        }
+      },
+      "existing_cluster_id": "CLUSTER_ID_PLACEHOLDER",
+      "timeout_seconds": 1800,
+      "max_retries": 1
+    },
+    {
+      "task_key": "run_dlt_pipeline",
+      "description": "Execute DLT pipeline for Bronze → Silver → Gold transformation",
+      "depends_on": [
+        {
+          "task_key": "generate_synthetic_data"
+        }
+      ],
+      "pipeline_task": {
+        "pipeline_id": "DLT_PIPELINE_ID_PLACEHOLDER",
+        "full_refresh": false
+      },
+      "timeout_seconds": 3600,
+      "max_retries": 2
+    },
+    {
+      "task_key": "data_quality_report",
+      "description": "Generate data quality report after pipeline completion",
+      "depends_on": [
+        {
+          "task_key": "run_dlt_pipeline"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Repos/data-engineering/data-platform-devin-lab/databricks/notebooks/data_quality_report"
+      },
+      "existing_cluster_id": "CLUSTER_ID_PLACEHOLDER",
+      "timeout_seconds": 900,
+      "max_retries": 1
+    }
+  ],
+  "email_notifications": {
+    "on_failure": ["data-engineering-team@company.com"],
+    "on_success": [],
+    "no_alert_for_skipped_runs": true
+  },
+  "tags": {
+    "domain": "credit_risk",
+    "environment": "dev",
+    "team": "data-engineering"
+  },
+  "max_concurrent_runs": 1
+}
