@@ -1,0 +1,49 @@
+{
+  "name": "dlt_credit_risk_pipeline",
+  "clusters": [
+    {
+      "label": "default",
+      "autoscale": {
+        "min_workers": 1,
+        "max_workers": 4,
+        "mode": "ENHANCED"
+      },
+      "node_type_id": "i3.xlarge",
+      "spark_conf": {
+        "spark.databricks.delta.preview.enabled": "true"
+      },
+      "aws_attributes": {
+        "instance_profile_arn": "arn:aws:iam::ACCOUNT_ID:instance-profile/databricks-dlt-role",
+        "availability": "SPOT_WITH_FALLBACK"
+      }
+    }
+  ],
+  "libraries": [
+    {
+      "notebook": {
+        "path": "/Repos/data-engineering/data-platform-devin-lab/src/dlt_pipelines/bronze_ingestion"
+      }
+    },
+    {
+      "notebook": {
+        "path": "/Repos/data-engineering/data-platform-devin-lab/src/dlt_pipelines/silver_transformations"
+      }
+    },
+    {
+      "notebook": {
+        "path": "/Repos/data-engineering/data-platform-devin-lab/src/dlt_pipelines/gold_analytics"
+      }
+    }
+  ],
+  "target": "lakehouse_finance_dev",
+  "catalog": "lakehouse_finance_dev",
+  "configuration": {
+    "pipelines.applyChangesPreviewEnabled": "true",
+    "source_system": "SQLSERVER_DW_CREDIT"
+  },
+  "continuous": false,
+  "development": true,
+  "edition": "ADVANCED",
+  "photon": true,
+  "channel": "CURRENT"
+}
